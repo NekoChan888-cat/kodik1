@@ -1,0 +1,36 @@
+[build-system]
+requires = ["briefcase"]
+build-backend = "briefcase"
+
+[tool.briefcase]
+project_name = "Kodik Mobile"
+bundle = "ru.kodik"
+version = "1.0.0"
+url = "https://YOUR-SERVER-DOMAIN.example.com"
+license = "Proprietary"
+author = "Kodik"
+author_email = "admin@example.com"
+
+[tool.briefcase.app.kodik_mobile]
+formal_name = "КодиК"
+description = "Мобильное приложение КодиК для обучения Python"
+long_description = "Мобильная оболочка для платформы КодиК: карта знаний, библиотека, задания, чат, песочница, ранги и магазин аватаров."
+sources = ["src/kodik_mobile"]
+test_sources = []
+requires = ["toga>=0.4.0"]
+
+[tool.briefcase.app.kodik_mobile.macOS]
+requires = ["toga-cocoa>=0.4.0"]
+
+[tool.briefcase.app.kodik_mobile.linux]
+requires = ["toga-gtk>=0.4.0"]
+
+[tool.briefcase.app.kodik_mobile.windows]
+requires = ["toga-winforms>=0.4.0"]
+
+[tool.briefcase.app.kodik_mobile.android]
+requires = ["toga-android>=0.4.0"]
+permissions = ["INTERNET"]
+
+[tool.briefcase.app.kodik_mobile.iOS]
+requires = ["toga-iOS>=0.4.0"]

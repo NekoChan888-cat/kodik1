@@ -1,0 +1,20 @@
+{
+  "name": "КодиК — учи Python",
+  "short_name": "КодиК",
+  "description": "Платформа обучения Python с картой уровней, заданиями, чатом, рейтингами и магазином аватаров.",
+  "lang": "ru",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#0B1120",
+  "background_color": "#0B1120",
+  "icons": [
+    {
+      "src": "/static/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

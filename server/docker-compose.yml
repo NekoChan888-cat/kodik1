@@ -1,0 +1,14 @@
+services:
+  kodik:
+    build: .
+    container_name: kodik-server
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      SECRET_KEY: "change-this-long-random-secret"
+      DATABASE_URL: "sqlite:///platform.db"
+      PORT: "8000"
+    volumes:
+      - ./instance:/app/instance
+      - ./uploads:/app/uploads

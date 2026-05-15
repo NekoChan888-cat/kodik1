@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% block title %}Чат с учителем{% endblock %}
+{% block content %}
+<div class="page-student-chat">
+  <div class="page-header">
+    <h1>💬 Чат с учителем</h1>
+    <p class="page-subtitle">Задавай вопросы своему преподавателю</p>
+  </div>
+
+  {% if contacts %}
+  <div class="chat-layout {% if contact_id %}has-contact{% endif %}">
+    <!-- Contacts sidebar -->
+    <div class="chat-sidebar">
+      <div class="chat-sidebar-title">👩‍🏫 Учителя</div>
+      {% for c in contacts %}
+      <a href="{{ url_for('student_chat') }}?with={{ c.id }}"
+         class="contact-item {{ 'active' if contact_id == c.id else '' }}">
+        <span class="contact-avatar">{{ c.avatar_emoji }}</span>
+        <span class="contact-name">{{ c.username }}</span>
+      </a>
+      {% endfor %}
+    </div>
+
+    <!-- Chat area -->
+    <div class="chat-main">
+      {% if contact_id %}
+        {% set contact = contacts | selectattr('id', 'equalto', contact_id) | first %}
+        <div class="chat-header">
+          <a href="{{ url_for('student_chat') }}" class="chat-back-btn" title="Назад">←</a>
+          <span class="contact-avatar">{{ contact.avatar_emoji if contact else '👩‍🏫' }}</span>
+          <span>{{ contact.username if contact else 'Учитель' }}</span>
+        </div>
+        <div class="messages-area" id="messagesArea">
+          {% for msg in messages %}
+          <div class="message-wrap {{ 'mine' if msg.sender_id == current_user.id else 'theirs' }}">
+            <div class="message-bubble">
+              {{ msg.content }}
+              <span class="message-time">{{ msg.created_at | msk_time }}</span>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        <form class="chat-input-form" onsubmit="sendMessage(event)">
+          <input type="text" id="msgInput" class="chat-input" placeholder="Написать сообщение..." autocomplete="off">
+          <button type="submit" class="btn btn-primary chat-send">→</button>
+        </form>
+      {% else %}
+        <div class="chat-empty">
+          <div class="chat-empty-icon">💬</div>
+          <p>Выбери учителя слева для начала диалога</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+  {% else %}
+  <div class="empty-page">
+    <div class="empty-icon">🐱</div>
+    <h2>Учителей не найдено</h2>
+    <p>Кодик ищет твоего учителя... Обратись к администратору для зачисления в группу.</p>
+  </div>
+  {% endif %}
+</div>
+<script>
+const CONTACT_ID = {{ contact_id or 'null' }};
+
+function scrollBottom() {
+  const area = document.getElementById('messagesArea');
+  if (!area) return;
+  // Use requestAnimationFrame so the DOM has rendered before we scroll
+  requestAnimationFrame(() => { area.scrollTop = area.scrollHeight; });
+}
+
+// Scroll on initial page load (server-rendered messages)
+scrollBottom();
+
+async function sendMessage(e) {
+  e.preventDefault();
+  const input = document.getElementById('msgInput');
+  const text = input.value.trim();
+  if (!text || !CONTACT_ID) return;
+  input.value = '';
+  input.focus();
+  await fetch('/api/messages', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({receiver_id: CONTACT_ID, content: text})
+  });
+  loadMessages();
+}
+
+let _lastMsgCount = 0;
+async function loadMessages() {
+  if (!CONTACT_ID) return;
+  const res = await fetch(`/api/messages?with=${CONTACT_ID}`);
+  const msgs = await res.json();
+  const area = document.getElementById('messagesArea');
+  if (!area) return;
+  // Only re-render if message count changed (avoids scroll-jump on every poll)
+  if (msgs.length === _lastMsgCount) return;
+  _lastMsgCount = msgs.length;
+  // Check if user is near bottom before re-rendering
+  const atBottom = area.scrollHeight - area.scrollTop - area.clientHeight < 80;
+  area.innerHTML = msgs.map(m => `
+    <div class="message-wrap ${m.mine ? 'mine' : 'theirs'}">
+      <div class="message-bubble">
+        ${m.content}
+        <span class="message-time">${m.created_at}</span>
+      </div>
+    </div>
+  `).join('');
+  // Auto-scroll only if we were already at (or near) the bottom
+  if (atBottom) scrollBottom();
+}
+
+if (CONTACT_ID) {
+  loadMessages();
+  setInterval(loadMessages, 3000);
+}
+</script>
+{% endblock %}
